@@ -22,6 +22,7 @@
         <module>framework-core</module>
         <module>lambdatest-example</module>
         <module>project-template</module>
+        <module>saucedemo-tests</module>
     </modules>
 
     <properties>
