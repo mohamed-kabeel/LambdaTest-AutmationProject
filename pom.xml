@@ -90,6 +90,14 @@
                 <groupId>com.aventstack</groupId>
                 <artifactId>extentreports</artifactId>
                 <version>5.1.1</version>
+                <exclusions>
+                    <!-- extentreports pulls in lombok 1.18.26, whose annotation processor crashes on JDK 22+.
+                         Nothing here uses lombok, so keep it off the classpath. -->
+                    <exclusion>
+                        <groupId>org.projectlombok</groupId>
+                        <artifactId>lombok</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
             <dependency>
                 <groupId>com.github.javafaker</groupId>
