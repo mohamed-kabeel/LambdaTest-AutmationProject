@@ -25,7 +25,7 @@ cp -r project-template my-site-tests
    ```xml
    <properties>
        <maven.compiler.release>21</maven.compiler.release>
-       <aspectj.version>1.9.23</aspectj.version>
+       <aspectj.version>1.9.27</aspectj.version>
        <testNGSuite>testng.xml</testNGSuite>
    </properties>
    <dependencies>
