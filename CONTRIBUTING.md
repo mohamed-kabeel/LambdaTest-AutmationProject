@@ -15,7 +15,7 @@ cp -r project-template my-site-tests
 1. In `my-site-tests/pom.xml`, change `<artifactId>project-template</artifactId>` to `<artifactId>my-site-tests</artifactId>`.
 2. In the root `pom.xml`, add `<module>my-site-tests</module>` under `<modules>`.
 3. In `my-site-tests/src/test/resources/config.properties`, set `baseUrl=https://my-site.com/` (plus `browser`, etc.).
-4. Once you have your own pages and tests, delete the example `HomePage`/`HomeTests`/`home.json` and update `suites/regression.xml`.
+4. Once you have your own pages and tests, delete the example `HomePage`/`HomeTests`/`home.json` and update `testng.xml`.
 5. Run it with `mvn test -pl my-site-tests -am`.
 
 ### Option B: a separate repo
@@ -26,7 +26,7 @@ cp -r project-template my-site-tests
    <properties>
        <maven.compiler.release>21</maven.compiler.release>
        <aspectj.version>1.9.23</aspectj.version>
-       <testNGSuite>suites/regression.xml</testNGSuite>
+       <testNGSuite>testng.xml</testNGSuite>
    </properties>
    <dependencies>
        <dependency>
@@ -44,7 +44,7 @@ cp -r project-template my-site-tests
 ```
 my-site-tests/
 ├── pom.xml                                  depends on framework-core
-├── suites/regression.xml                    TestNG suites (add smoke.xml, parallel.xml… as needed)
+├── testng.xml                               TestNG suite (right-click → Run in the IDE; add more suites as needed)
 └── src/test/
     ├── java/pages/SiteBasePage.java         header/menu shared by every page of THIS site
     ├── java/pages/XxxPage.java              one class per page
@@ -182,7 +182,7 @@ public class ContactTests extends BaseTest {
 }
 ```
 
-### Step 4: register the class in `suites/*.xml`
+### Step 4: register the class in `testng.xml`
 
 ```xml
 <class name="tests.ContactTests"/>
@@ -203,7 +203,7 @@ mvn test -pl my-site-tests                         # the whole regression suite
 - [ ] Never use `Thread.sleep`, `System.out.println` (use `Log.info`), a hard-coded host (use `open("path")` / `ConfigReader.url("path")`), or a file path (use `testData("name")`).
 - [ ] For several checks in one test, use `SoftAssert`, or the page's `verifyXxx()…assertAll()`.
 - [ ] Classes that must start every test logged out add `@AfterMethod(alwaysRun = true) public void logout() { clearCookies(); }`.
-- [ ] The new class is added to the suite XML.
+- [ ] The new class is added to `testng.xml`.
 - [ ] `mvn -q install -DskipTests` passes from the repo root.
 - [ ] Nothing site-specific goes into `framework-core`. If a helper would help every site, add it to `BasePage` or `utils` with no hard-coded locators or URLs.
 

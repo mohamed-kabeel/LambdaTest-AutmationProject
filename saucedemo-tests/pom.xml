@@ -13,6 +13,11 @@
     <!-- Tests for https://www.saucedemo.com/ (Swag Labs demo shop). -->
     <artifactId>saucedemo-tests</artifactId>
 
+    <properties>
+        <!-- Suite to run: open testng.xml in the IDE and run it, or mvn test -pl saucedemo-tests -am -->
+        <testNGSuite>testng.xml</testNGSuite>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>com.kabeel</groupId>

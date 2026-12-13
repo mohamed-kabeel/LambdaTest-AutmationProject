@@ -13,3 +13,5 @@ Run from the repo root:
 ```bash
 mvn test -pl saucedemo-tests -am
 ```
+
+Or from the IDE: open `saucedemo-tests/testng.xml`, right-click → Run (VS Code needs the Java Extension Pack + TestNG Runner; IntelliJ works out of the box).
