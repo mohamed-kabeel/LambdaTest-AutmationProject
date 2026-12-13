@@ -13,6 +13,11 @@
     <!-- Starter for a new website: copy this folder, rename artifactId, set baseUrl in config.properties. -->
     <artifactId>project-template</artifactId>
 
+    <properties>
+        <!-- Suite to run: open testng.xml in the IDE and run it, or mvn test -pl project-template -am -->
+        <testNGSuite>testng.xml</testNGSuite>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>com.kabeel</groupId>

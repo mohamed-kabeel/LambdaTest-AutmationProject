@@ -1,0 +1,10 @@
+{
+  "valid":   { "username": "standard_user", "password": "secret_sauce" },
+  "invalid": { "username": "wrong_user",    "password": "wrong_password" },
+  "empty":   { "username": "",              "password": "" },
+  "expected": {
+    "productsTitle":  "Products",
+    "invalidError":   "Epic sadface: Username and password do not match any user in this service",
+    "emptyError":     "Epic sadface: Username is required"
+  }
+}

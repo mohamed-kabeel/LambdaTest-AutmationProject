@@ -22,6 +22,7 @@
         <module>framework-core</module>
         <module>lambdatest-example</module>
         <module>project-template</module>
+        <module>saucedemo-tests</module>
     </modules>
 
     <properties>
@@ -30,7 +31,7 @@
         <selenium.version>4.28.1</selenium.version>
         <testng.version>7.10.2</testng.version>
         <allure.version>2.29.1</allure.version>
-        <aspectj.version>1.9.23</aspectj.version>
+        <aspectj.version>1.9.27</aspectj.version>
         <log4j.version>2.23.0</log4j.version>
         <surefire.version>3.2.5</surefire.version>
         <allure-maven.version>2.12.0</allure-maven.version>
@@ -89,6 +90,14 @@
                 <groupId>com.aventstack</groupId>
                 <artifactId>extentreports</artifactId>
                 <version>5.1.1</version>
+                <exclusions>
+                    <!-- extentreports pulls in lombok 1.18.26, whose annotation processor crashes on JDK 22+.
+                         Nothing here uses lombok, so keep it off the classpath. -->
+                    <exclusion>
+                        <groupId>org.projectlombok</groupId>
+                        <artifactId>lombok</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
             <dependency>
                 <groupId>com.github.javafaker</groupId>
