@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.kabeel</groupId>
+        <artifactId>selenium-framework-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <!--
+        Example project: tests for https://ecommerce-playground.lambdatest.io built on framework-core.
+          mvn test -pl lambdatest-example -am            regression (sequential)
+          mvn test -pl lambdatest-example -am -Pparallel
+          mvn test -pl lambdatest-example -am -Psmoke
+          mvn test -pl lambdatest-example -am -Dtest=LoginTests -Dsurefire.failIfNoSpecifiedTests=false
+    -->
+    <artifactId>lambdatest-example</artifactId>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.kabeel</groupId>
+            <artifactId>framework-core</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>io.qameta.allure</groupId>
+                <artifactId>allure-maven</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <profile>
+            <id>parallel</id>
+            <properties><testNGSuite>suites/parallel.xml</testNGSuite></properties>
+        </profile>
+        <profile>
+            <id>smoke</id>
+            <properties><testNGSuite>suites/smoke.xml</testNGSuite></properties>
+        </profile>
+    </profiles>
+</project>

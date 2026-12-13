@@ -1,14 +1,17 @@
 # Instructions for AI assistants working in this repo
 
-This is a Java 21 + Selenium 4 + TestNG + Maven UI test framework for https://ecommerce-playground.lambdatest.io.
+This repo is a generic Java 21 + Selenium 4 + TestNG + Maven UI test framework (multi-module):
+- `framework-core`: the reusable framework (`com.kabeel.framework.*`). It must stay free of site-specific code.
+- `project-template`: a starter to copy for a new website.
+- `lambdatest-example`: an example project for ecommerce-playground.lambdatest.io.
 
-When asked to "test part X" (a page or feature of the site):
+Always read `CONTRIBUTING.md` first and follow it exactly.
 
-1. Read `CONTRIBUTING.md` and follow it exactly: page object in `src/main/java/pages`, test class in
-   `src/test/java/tests/<Feature>Tests.java` extending `base.BaseTest`, data in `src/test/resources/testdata/<feature>.json`,
-   shared steps in `src/test/java/flows`, and register the class in `src/testRunner/*.xml`.
-2. Reuse what exists before adding new code: header/nav actions are in `BasePage`, account menu in `AccountBase`,
-   login in `flows.LoginFlow`, element actions in `utilities.ElementActions`.
-3. Never create or quit a WebDriver in a test, never use `Thread.sleep`, `System.out.println`, full URLs or file paths.
-   Use `ConfigReader.url(...)`, `testData(...)`, `Log.info(...)`.
-4. Run `mvn -q test-compile` before committing. Running the browser tests needs network access to the site.
+- **"Make a project for site Y"**: follow CONTRIBUTING section 1 (copy `project-template`, set `baseUrl`, register the module).
+- **"Test part X"**: follow CONTRIBUTING section 3 in that site's project. Page object goes in `pages/` (extends the site's
+  `SiteBasePage`/`BasePage`), test in `tests/<Feature>Tests.java` (extends `BaseTest`), data in `testdata/<feature>.json`,
+  shared steps in `flows/`, and the class gets registered in `suites/*.xml`.
+- Reuse what exists first: the `BasePage` helpers, the site's base page (header/menu), existing flows.
+- Never create or quit a WebDriver in a test, and never use `Thread.sleep`, `System.out.println`, full URLs or file paths.
+  Use `open("path")`, `ConfigReader.url(...)`, `testData(...)`, `Log.info(...)`.
+- Run `mvn -q install -DskipTests` from the root before committing. Browser runs need network access to the site under test.
