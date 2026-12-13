@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- One browser per test class; classes run in parallel (DriverManager is ThreadLocal). -->
+<suite name="Ecommerce Suite - Parallel" parallel="classes" thread-count="4">
+    <test name="All tests">
+        <classes>
+            <class name="tests.LoginTests"/>
+            <class name="tests.SignUpTests"/>
+            <class name="tests.AddressTests"/>
+            <class name="tests.BlogTests"/>
+            <class name="tests.CheckoutTests"/>
+            <class name="tests.PasswordTests"/>
+            <class name="tests.ShoppingCartTests"/>
+            <class name="tests.HomePageTests"/>
+            <class name="tests.SearchTests"/>
+            <class name="tests.ProductTests"/>
+            <class name="tests.WishlistTests"/>
+        </classes>
+    </test>
+</suite>
