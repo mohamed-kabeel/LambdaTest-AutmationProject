@@ -22,6 +22,8 @@
         <surefire>3.2.5</surefire>
         <allureMaven>2.12.0</allureMaven>
         <aspectj.version>1.9.23</aspectj.version>
+        <!-- Default suite. Override with -Pparallel or -DtestNGSuite=src/testRunner/<file>.xml -->
+        <testNGSuite>src/testRunner/sequential.xml</testNGSuite>
 
     </properties>
     <build>
@@ -47,12 +49,16 @@
                 <version>${surefire}</version>
                 <configuration>
                     <suiteXmlFiles>
-                        <suiteXmlFile>src/testRunner/sequential.xml</suiteXmlFile>
+                        <suiteXmlFile>${testNGSuite}</suiteXmlFile>
                     </suiteXmlFiles>
 
                     <argLine>
                         -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
                     </argLine>
+                    <!-- Allure results go to the project root (allure-results/) -->
+                    <systemPropertyVariables>
+                        <allure.results.directory>${project.basedir}/allure-results</allure.results.directory>
+                    </systemPropertyVariables>
 
                 </configuration>
 
@@ -130,6 +136,13 @@
             <artifactId>monte-screen-recorder</artifactId>
             <version>0.7.7.0</version>
         </dependency>
+        <!-- AspectJ weaver: needed by the -javaagent above so Allure @Step works -->
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+            <version>${aspectj.version}</version>
+            <scope>test</scope>
+        </dependency>
         <!-- https://mvnrepository.com/artifact/com.aventstack/extentreports -->
         <dependency>
             <groupId>com.aventstack</groupId>
@@ -137,31 +150,30 @@
             <version>5.1.1</version>
         </dependency>
     </dependencies>
+    <!--
+        mvn test                      -> sequential.xml (default)
+        mvn test -Pparallel           -> parallel.xml
+        mvn test -Psmoke              -> smoke.xml
+        mvn test -Dtest=LoginTests    -> one class (listeners come from BaseTest)
+        Any config key can be overridden: -Dbrowser=chrome -Dheadless=true -DbaseUrl=...
+    -->
     <profiles>
         <profile>
             <id>sequential</id>
-            <activation>
-                <activeByDefault>true</activeByDefault>
-                <property>
-                    <name>environment</name>
-                    <value>sequential</value>
-                </property>
-            </activation>
             <properties>
                 <testNGSuite>src/testRunner/sequential.xml</testNGSuite>
             </properties>
         </profile>
         <profile>
             <id>parallel</id>
-            <activation>
-                <activeByDefault>true</activeByDefault>
-                <property>
-                    <name>environment</name>
-                    <value>parallel</value>
-                </property>
-            </activation>
             <properties>
                 <testNGSuite>src/testRunner/parallel.xml</testNGSuite>
+            </properties>
+        </profile>
+        <profile>
+            <id>smoke</id>
+            <properties>
+                <testNGSuite>src/testRunner/smoke.xml</testNGSuite>
             </properties>
         </profile>
     </profiles>

@@ -1,46 +1,29 @@
 package tests;
 
+import base.BaseTest;
+import config.ConfigReader;
+import flows.LoginFlow;
 import io.qameta.allure.*;
-import listener.SuiteListener;
-import org.openqa.selenium.WebDriver;
 import org.testng.Assert;
 import org.testng.annotations.*;
-import pages.AccountBase;
 import pages.AddressPage;
-import pages.HomePage;
-import utilities.ScreenRecorderUtils;
-import utilities.VideoUtils;
-
-import static driver.DriverManger.getDriver;
-import static driver.DriverManger.setDriver;
-import static utilities.FileUtilsCustom.*;
-import static utilities.JsonUtils.getJsonValue;
-
+import utilities.TestDataReader;
 
 @Epic("Address Management")
 @Feature("Add New Address")
-@Listeners(SuiteListener.class)
-public class AddressTests {
-    ScreenRecorderUtils.ScreenRecorder recorder;
-    private final String path = "src/test/resources/billingAddress.json";
-    WebDriver driver;
+public class AddressTests extends BaseTest {
+
+    private final TestDataReader data = testData("billingAddress");
     AddressPage addressPage;
 
     @BeforeClass
-    public void setup() throws Exception {
-
-        setDriver("edge");
-        driver = getDriver();
+    public void loginAndInitPages() {
         addressPage = new AddressPage(driver);
-        driver.manage().window().maximize();
-         recorder=  ScreenRecorderUtils.start(driver,"address");
-        driver.get("https://ecommerce-playground.lambdatest.io/");
-        new LoginTest().validLogin(driver);
+        LoginFlow.loginWithValidUser(driver);
     }
 
     @BeforeMethod
     public void navigateToAddressForm() {
-        driver.get("https://ecommerce-playground.lambdatest.io/");
         addressPage
                 .clickMyAccountBtnBase()
                 .clickAddressBtn()
@@ -64,7 +47,7 @@ public class AddressTests {
     public void testAddressForm(String objectKey, boolean shouldPass) {
         fillBillingData(objectKey);
 
-        String expectedUrl = "https://ecommerce-playground.lambdatest.io/index.php?route=account/address";
+        String expectedUrl = ConfigReader.url("index.php?route=account/address");
         if (shouldPass) {
             Assert.assertEquals(driver.getCurrentUrl(), expectedUrl, "Expected valid form submission");
         } else {
@@ -74,23 +57,15 @@ public class AddressTests {
 
     @Step("Fill billing data from JSON for key: {objectKey}")
     public void fillBillingData(String objectKey) {
-        addressPage.enterFirstName(getJsonValue(path, objectKey + ".firstName"))
-                .enterLastName(getJsonValue(path, objectKey + ".lastName"))
-                .enterCompany(getJsonValue(path, objectKey + ".company"))
-                .enterAddress1(getJsonValue(path, objectKey + ".address1"))
-                .enterAddress2(getJsonValue(path, objectKey + ".address2"))
-                .enterCity(getJsonValue(path, objectKey + ".city"))
-                .enterZipcode(getJsonValue(path, objectKey + ".postcode"))
-                .selectRegion((int) Double.parseDouble(getJsonValue(path, objectKey + ".state")))
+        addressPage.enterFirstName(data.get(objectKey + ".firstName"))
+                .enterLastName(data.get(objectKey + ".lastName"))
+                .enterCompany(data.get(objectKey + ".company"))
+                .enterAddress1(data.get(objectKey + ".address1"))
+                .enterAddress2(data.get(objectKey + ".address2"))
+                .enterCity(data.get(objectKey + ".city"))
+                .enterZipcode(data.get(objectKey + ".postcode"))
+                .selectRegion((int) Double.parseDouble(data.get(objectKey + ".state")))
                 .clickContinueBtn();
-    }
-    @AfterClass
-    public void exitClass() throws Exception {
-        ScreenRecorderUtils.stop(recorder);
-        VideoUtils.convertImagesToVideo("address");
-        deleteFolderCompletely("test-outputs/screen-records/address");
-        driver.close();
-
     }
 
 }

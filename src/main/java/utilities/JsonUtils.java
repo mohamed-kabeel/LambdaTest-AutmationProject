@@ -1,79 +1,54 @@
 package utilities;
 
-import com.google.gson.*;
-import com.jayway.jsonpath.*;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParser;
+import com.jayway.jsonpath.JsonPath;
+import com.jayway.jsonpath.PathNotFoundException;
 
-import java.io.*;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
-public class JsonUtils {
+/**
+ * Raw JSON helpers. Prefer {@link TestDataReader} in tests.
+ * Paths use JsonPath dot notation without the leading "$." (e.g. "validLogin.email").
+ */
+public final class JsonUtils {
 
-    public static String getDataFromJson(File path, String field) {
-        try {
-            FileReader reader = new FileReader(path);
-            JsonElement jsonElement = JsonParser.parseReader(reader);
-
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
-            String[] keys = field.split("\\.");
-            for (String key : keys) {
-                if (jsonObject.has(key)) {
-                    JsonElement tempElement = jsonObject.get(key);
-                    if (tempElement.isJsonObject()) {
-                        jsonObject = tempElement.getAsJsonObject();
-                    } else {
-                        return tempElement.getAsString();
-                    }
-                } else {
-                    return "Field not found";
-                }
-            }
-        } catch (FileNotFoundException e) {
-            System.out.println("The file not found");
-            return "File not found";
-        } catch (Exception e) {
-            e.printStackTrace();
-            return "Error parsing JSON";
-        }
-        return "No data found";
+    private JsonUtils() {
     }
 
+    /** @return the value as a String, or "" if the file or key does not exist */
     public static String getJsonValue(String jsonFilename, String field) {
-        try {
-            FileReader reader = new FileReader(jsonFilename);
+        try (Reader reader = new FileReader(jsonFilename)) {
             Object jsonData = new Gson().fromJson(reader, Object.class);
             Object value = JsonPath.read(jsonData, "$." + field);
             return value != null ? String.valueOf(value) : "";
-        } catch (Exception e) {
+        } catch (PathNotFoundException e) {
+            Log.warn("Key '" + field + "' not found in " + jsonFilename);
+            return "";
+        } catch (IOException e) {
+            Log.error("Could not read " + jsonFilename + ": " + e.getMessage());
             return "";
         }
     }
 
+    /** Sets (or creates) the value at jsonPath and rewrites the file pretty-printed. */
     public static void updateJsonValue(String jsonFilename, String jsonPath, String newValue) {
         try {
-            FileReader reader = new FileReader(jsonFilename);
-            JsonElement jsonElement = JsonParser.parseReader(reader);
-            reader.close();
-
-            if (jsonElement == null || !jsonElement.isJsonObject()) return;
-
-            JsonObject jsonData = jsonElement.getAsJsonObject();
-
-            Object existingValue;
-            try {
-                existingValue = JsonPath.read(jsonData.toString(), "$." + jsonPath);
-            } catch (PathNotFoundException e) {
-                existingValue = null;
-            }
-
-            DocumentContext updatedJson = JsonPath.parse(jsonData.toString()).set("$." + jsonPath, newValue);
-            String updatedJsonString = updatedJson.jsonString();
-            if (updatedJsonString == null || updatedJsonString.isEmpty()) return;
-
+            String content = Files.readString(Paths.get(jsonFilename));
+            String updated = JsonPath.parse(content).set("$." + jsonPath, newValue).jsonString();
             Gson gson = new GsonBuilder().setPrettyPrinting().create();
-            FileWriter writer = new FileWriter(jsonFilename);
-            gson.toJson(JsonParser.parseString(updatedJsonString), writer);
-            writer.close();
-        } catch (IOException | JsonSyntaxException e) {
-        } catch (Exception e) {
+            try (Writer writer = new FileWriter(jsonFilename)) {
+                gson.toJson(JsonParser.parseString(updated), writer);
+            }
+        } catch (IOException | RuntimeException e) {
+            Log.error("Could not update '" + jsonPath + "' in " + jsonFilename + ": " + e.getMessage());
         }
     }
 }

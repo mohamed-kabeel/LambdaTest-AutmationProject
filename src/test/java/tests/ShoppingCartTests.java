@@ -1,56 +1,25 @@
 package tests;
 
-import driver.DriverManger;
-import listener.IInvokedMethodListener;
-import listener.SuiteListener;
-import org.apache.commons.exec.ShutdownHookProcessDestroyer;
-import org.openqa.selenium.WebDriver;
-import org.testng.annotations.BeforeTest;
-import org.testng.annotations.Test;
+import base.BaseTest;
+import flows.LoginFlow;
+import io.qameta.allure.*;
+import org.testng.annotations.*;
 import pages.HomePage;
 import pages.ShoppingCartPage;
 
-import static driver.DriverManger.getDriver;
-import static driver.DriverManger.setDriver;
-import static utilities.FileUtilsCustom.*;
-
-
-import io.qameta.allure.*;
-import org.openqa.selenium.WebDriver;
-import org.testng.annotations.*;
-import utilities.ScreenRecorderUtils;
-import utilities.VideoUtils;
-
 @Epic("E-Commerce")
 @Feature("Shopping Cart Management")
-@Listeners({SuiteListener.class, IInvokedMethodListener.class})
-
-public class ShoppingCartTests {
-    ScreenRecorderUtils.ScreenRecorder recorder;
-
-    WebDriver driver;
+public class ShoppingCartTests extends BaseTest {
     ShoppingCartPage cartPage;
-    /*@BeforeSuite
-    public void cleanAllures(){
-        cleanAllureResults();
-        cleanFolderContents("test-outputs/screen-records");
 
-    }*/
     @BeforeClass
-    @Step("Setup WebDriver and perform login with adding product to cart")
-    public void setup() throws Exception {
-        setDriver("edge");
-        driver = getDriver();
-        driver.manage().window().maximize();
-        driver.get("https://ecommerce-playground.lambdatest.io/");
-        recorder = ScreenRecorderUtils.start(driver,"cart");
-
-        new LoginTest().validLogin(driver);
+    public void loginAndInitPages() {
+        LoginFlow.loginWithValidUser(driver);
         cartPage = new ShoppingCartPage(driver);
     }
+
     @BeforeMethod
     public void setupMethod(){
-        driver.get("https://ecommerce-playground.lambdatest.io/");
         new HomePage(driver)
                 .clickHomeBtn()
                 .clickTopProduct("HTC Touch HD")
@@ -85,20 +54,5 @@ public class ShoppingCartTests {
         }
     }
 
-    @AfterClass
-    @Step("Closing WebDriver")
-    public void tearDown() {
-        if (driver != null) {
-            driver.quit();
-        }
-    }
-    @AfterClass
-    public void exitClass() throws Exception {
-        ScreenRecorderUtils.stop(recorder);
-        VideoUtils.convertImagesToVideo("cart");
-        deleteFolderCompletely("test-outputs/screen-records/cart");
-
-        driver.close();
-    }
 }
 

@@ -1,39 +1,17 @@
 package tests;
 
-import driver.DriverManger;
-import listener.SuiteListener;
-import org.openqa.selenium.WebDriver;
+import base.BaseTest;
+import config.ConfigReader;
 import org.testng.Assert;
 import org.testng.annotations.*;
 import pages.*;
-import utilities.ScreenRecorderUtils;
-import utilities.VideoUtils;
 
-import static driver.DriverManger.setDriver;
-import static utilities.FileUtilsCustom.*;
-@Listeners(SuiteListener.class)
-public class HomePageTests {
+public class HomePageTests extends BaseTest {
     HomePage homePage;
-    ScreenRecorderUtils.ScreenRecorder recorder;
-    WebDriver driver;
-    /*@BeforeSuite
-    public void cleanAllures(){
-        cleanAllureResults();
-        cleanFolderContents("test-outputs/screen-records");
-    }*/
-    @BeforeClass
-    public void setup() throws Exception {
-        setDriver("edge");
-        driver = DriverManger.getDriver();
-        driver.manage().window().maximize();
-        driver.get("https://ecommerce-playground.lambdatest.io/");//url
-      recorder =   ScreenRecorderUtils.start(driver,"homepage");
-      homePage = new HomePage(driver);
-    }
-    @BeforeMethod
-    public void setupMethod(){
-        driver.get("https://ecommerce-playground.lambdatest.io/");
 
+    @BeforeClass
+    public void initPages() {
+        homePage = new HomePage(driver);
     }
     @Test
     public void testCollectionAddToCart(){
@@ -54,7 +32,7 @@ public class HomePageTests {
                 .clickTopAdd("iMac")
                 .clickAlertViewCart();
         Assert.assertTrue(driver.getCurrentUrl()
-                .contains("https://ecommerce-playground.lambdatest.io/index.php?route=checkout/cart"),
+                .contains(ConfigReader.url("index.php?route=checkout/cart")),
                 "user can't redirect to cart page");
     }
     @Test
@@ -80,7 +58,7 @@ public class HomePageTests {
 
     /*@Test
     public void testTopCollction(){
-        LoginTest login = new LoginTest();
+        LoginTests login = new LoginTests();
         login.validLogin(driver);
         new HomePage(driver)
                 .clickHomeBtn()
@@ -92,12 +70,5 @@ public class HomePageTests {
                 .clickContinueBtn()
                 .clickConfirmBtn();
     }*/
-    @AfterClass
-    public void exitClass() throws Exception {
-        ScreenRecorderUtils.stop(recorder);
-        VideoUtils.convertImagesToVideo("homepage");
-        deleteFolderCompletely("test-outputs/screen-records/homepage");
-        driver.close();
-    }
 
 }

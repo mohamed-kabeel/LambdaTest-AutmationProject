@@ -1,40 +1,59 @@
 package utilities;
 
-import org.openqa.selenium.*;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.OutputType;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Actions;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import java.io.File;
+import java.io.IOException;
 
-public class ElementUtils {
+import static utilities.WaitUtils.waitForClickable;
 
-    public static void scrollElement(WebDriver driver, By locator) {
-        WaitUtils.fluentWait(driver, locator, 20000)
-                .until(ExpectedConditions.elementToBeClickable(locator));
-        ((JavascriptExecutor) driver).executeScript("window.scrollTo(0, arguments[0].getBoundingClientRect().top + window.scrollY - 100);", driver.findElement(locator));
+/** Low-level element helpers (scroll, hover, presence checks). */
+public final class ElementUtils {
 
-        //((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView();", driver.findElement(locator));
+    private ElementUtils() {
     }
 
+    public static void scrollElement(WebDriver driver, By locator) {
+        WebElement element = waitForClickable(driver, locator);
+        ((JavascriptExecutor) driver).executeScript(
+                "window.scrollTo(0, arguments[0].getBoundingClientRect().top + window.scrollY - 100);", element);
+    }
+
+    /** True if the element is present in the DOM right now (does not wait). */
     public static Boolean checkElementVisibility(WebDriver driver, By locator) {
         try {
             driver.findElement(locator);
+            return true;
         } catch (NoSuchElementException e) {
             return false;
         }
-        return true;
+    }
+
+    /** True if the element is present and displayed right now (does not wait). */
+    public static boolean isDisplayed(WebDriver driver, By locator) {
+        try {
+            return driver.findElement(locator).isDisplayed();
+        } catch (NoSuchElementException e) {
+            return false;
+        }
     }
 
     public static void hover(WebDriver driver, By locator) {
-        WaitUtils.fluentWait(driver, locator, 15000)
-                .until(ExpectedConditions.elementToBeClickable(locator));
-        new Actions(driver).moveToElement(driver.findElement(locator)).perform();
+        new Actions(driver).moveToElement(waitForClickable(driver, locator)).perform();
     }
 
+    public static void jsClick(WebDriver driver, By locator) {
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", driver.findElement(locator));
+    }
 
-    public static void takeElementScreenshot(WebDriver driver, By locator, String path) throws java.io.IOException {
-        File src = ((TakesScreenshot) driver.findElement(locator)).getScreenshotAs(OutputType.FILE);
-        File dest = new File(path);
-        org.apache.commons.io.FileUtils.copyFile(src, dest);
+    public static void takeElementScreenshot(WebDriver driver, By locator, String path) throws IOException {
+        File src = driver.findElement(locator).getScreenshotAs(OutputType.FILE);
+        org.apache.commons.io.FileUtils.copyFile(src, new File(path));
     }
 }

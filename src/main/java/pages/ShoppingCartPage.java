@@ -1,12 +1,12 @@
 package pages;
 
 import io.qameta.allure.Step;
+import java.time.Duration;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.testng.Assert;
-
-import java.time.Duration;
+import utilities.Log;
 
 import static utilities.ElementActions.*;
 import static utilities.ElementUtils.checkElementVisibility;
@@ -187,7 +187,7 @@ public class ShoppingCartPage extends BasePage<ShoppingCartPage> {
         int unitPrice = (int) Double.parseDouble(unitPriceText.replace("$", "").replace(",", ""));
         int totalPrice = (int) Double.parseDouble(totalPriceText.replace("$", "").replace(",", ""));
 
-        System.out.println("Unit Price: " + unitPrice + ", Quantity: " + quantity + ", Total Price: " + totalPrice);
+        Log.debug("Unit Price: " + unitPrice + ", Quantity: " + quantity + ", Total Price: " + totalPrice);
 
         Assert.assertEquals(
                 unitPrice * quantity,

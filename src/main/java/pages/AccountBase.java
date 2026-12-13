@@ -2,10 +2,9 @@ package pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.testng.asserts.SoftAssert;
-import utilities.Log;
 
 import static utilities.ElementActions.clickButton;
+
 public class AccountBase<T extends AccountBase<T>> extends BasePage<T> {
 
     //WebDriver driver;
@@ -31,9 +30,9 @@ public class AccountBase<T extends AccountBase<T>> extends BasePage<T> {
         clickButton(driver,loginBtn);
         return new LoginPage(driver);
     }
-    public SingUpPage clickRegisterBtn() {
+    public SignUpPage clickRegisterBtn() {
         clickButton(driver,registerBtn);
-        return new SingUpPage(driver);
+        return new SignUpPage(driver);
     }
     public T clickForgotPasswordBtn() {
         clickButton(driver,forgotPasswordBtn);

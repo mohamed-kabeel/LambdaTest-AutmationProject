@@ -1,19 +1,32 @@
 package pages;
 
-import com.github.javafaker.Cat;
+import config.ConfigReader;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.devtools.v130.fedcm.model.Account;
 import org.testng.asserts.SoftAssert;
-
+import utilities.ElementActions;
+import utilities.ElementUtils;
+import utilities.WaitUtils;
 
 import static utilities.ElementActions.clickButton;
 import static utilities.ElementActions.enterText;
 import static utilities.ElementUtils.hover;
+
+/**
+ * Parent of every page object.
+ * <ul>
+ *     <li>Holds the {@link WebDriver} and the header/navigation bar that exists on every page.</li>
+ *     <li>{@code T} is the concrete page type, so chained methods return the right page: {@code class LoginPage extends BasePage<LoginPage>}.</li>
+ *     <li>Has short helpers (click, type, getText, isDisplayed, waitForUrlContains) for new pages.</li>
+ *     <li>Has a per-page {@link SoftAssert}: verifyXxx() methods add to it and {@link #assertAll()} reports them.</li>
+ * </ul>
+ */
+@SuppressWarnings("unchecked")
 public class BasePage<T extends BasePage<T>>{
-    public WebDriver driver;
-    public static SoftAssert softAssert = new SoftAssert();
+    protected final WebDriver driver;
+    /** Soft assertions collected by this page's verifyXxx() methods. Call {@link #assertAll()} at the end of the test. */
+    protected final SoftAssert softAssert = new SoftAssert();
     protected By searchCategory = By.cssSelector("#entry_217822 [class = \"dropdown search-category\"]");
     protected String searchSubCat = "Desktops";
     protected By SearhcspecificCategory = By.xpath("//*[@class=\"dropdown-menu dropdown-menu-left show\"]//a[contains(text(),\""+searchSubCat+"\")]");
@@ -41,8 +54,52 @@ public class BasePage<T extends BasePage<T>>{
     public BasePage(WebDriver driver){
         this.driver=driver;
     }
+
+    // ------------------------------------------------------------------
+    // Generic helpers for page objects (wrap utilities.ElementActions)
+    // ------------------------------------------------------------------
+
+    /** Opens a path relative to baseUrl, e.g. {@code open("index.php?route=account/login")}. */
+    protected T open(String relativePath) {
+        driver.get(ConfigReader.url(relativePath));
+        return (T) this;
+    }
+
+    protected void click(By locator) {
+        ElementActions.clickButton(driver, locator);
+    }
+
+    protected void type(By locator, String text) {
+        ElementActions.clearAndEnterText(driver, locator, text);
+    }
+
+    protected String getText(By locator) {
+        return ElementActions.getDataFromElement(driver, locator);
+    }
+
+    protected boolean isDisplayed(By locator) {
+        return ElementUtils.isDisplayed(driver, locator);
+    }
+
+    protected void waitForUrlContains(String fragment) {
+        WaitUtils.waitForUrlContains(driver, fragment);
+    }
+
+    public String getCurrentUrl() {
+        return driver.getCurrentUrl();
+    }
+
+    public String getTitle() {
+        return driver.getTitle();
+    }
+
+    /** Fails the test with every soft-assertion error collected by this page. */
+    public T assertAll() {
+        softAssert.assertAll();
+        return (T) this;
+    }
     void setSearchSubCat(String s){
-        searchSubCat = "Desktops";
+        searchSubCat = s;
       SearhcspecificCategory = By.xpath("//*[@class=\"dropdown-menu dropdown-menu-left show\"]//a[contains(text(),\""+searchSubCat+"\")]");
     }
     void setSpecificBtn(String base,String specific){

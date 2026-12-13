@@ -1,44 +1,54 @@
 package listener;
 
-import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.ExtentTest;
+import driver.DriverManager;
 import org.testng.ITestContext;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
 import utilities.ExtentManager;
+import utilities.ScreenshotUtils;
 
+/** Extent report entries + a screenshot (Allure and Extent) whenever a test fails. */
 public class TestListener implements ITestListener {
-
-    ExtentReports extent = ExtentManager.getExtentReports();
 
     @Override
     public void onTestStart(ITestResult result) {
-        ExtentTest test = extent.createTest(result.getMethod().getMethodName());
+        String name = result.getTestClass().getRealClass().getSimpleName() + "." + result.getMethod().getMethodName();
+        ExtentTest test = ExtentManager.getExtentReports().createTest(name, result.getMethod().getDescription());
         ExtentManager.setTest(test);
     }
 
     @Override
     public void onTestSuccess(ITestResult result) {
-        ExtentManager.getTest().pass("Test Passed");
-        extent.flush();
-
+        ExtentManager.getTest().pass("Test passed");
+        ExtentManager.flush();
     }
 
     @Override
     public void onTestFailure(ITestResult result) {
-        ExtentManager.getTest().fail(result.getThrowable());
-        extent.flush();
+        ExtentTest test = ExtentManager.getTest();
+        test.fail(result.getThrowable());
+        if (DriverManager.hasDriver()) {
+            String screenshot = ScreenshotUtils.capture(DriverManager.getDriver(), result.getMethod().getMethodName());
+            if (screenshot != null) {
+                test.addScreenCaptureFromPath(screenshot);
+            }
+        }
+        ExtentManager.flush();
     }
 
     @Override
     public void onTestSkipped(ITestResult result) {
-        ExtentManager.getTest().skip(result.getThrowable());
-        extent.flush();
+        ExtentTest test = ExtentManager.getTest();
+        if (test == null) {
+            test = ExtentManager.getExtentReports().createTest(result.getMethod().getMethodName());
+        }
+        test.skip(result.getThrowable() == null ? "Skipped" : result.getThrowable().getMessage());
+        ExtentManager.flush();
     }
 
     @Override
     public void onFinish(ITestContext context) {
-        extent.flush();
-        extent.flush();
+        ExtentManager.flush();
     }
 }

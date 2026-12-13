@@ -2,9 +2,11 @@ package pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import utilities.Log;
 
 import static utilities.ElementActions.clickButton;
 import static utilities.ElementActions.getDataFromElement;
+
 public class BlogPage extends BasePage {
      private int  lastedBlogNum = 1;
     String lastArticle = "swiper-wrapper-f9b891315a511436";
@@ -81,7 +83,7 @@ public class BlogPage extends BasePage {
     }
     public SpecificBlogPage clickMostViewdLink(int num){
         setMostViewd(num);
-        System.out.println(MostViewedBlogNameAndLink);
+        Log.debug(String.valueOf(MostViewedBlogNameAndLink));
         clickButton(driver,MostViewedBlogNameAndLink);
         return new SpecificBlogPage(driver);
     }

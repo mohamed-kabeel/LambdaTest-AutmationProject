@@ -1,15 +1,10 @@
 package pages;
 
 import io.qameta.allure.Step;
-import io.qameta.allure.testng.AllureTestNg;
-import org.apache.commons.lang3.exception.ExceptionContext;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.testng.Assert;
-import org.testng.annotations.Listeners;
-
-import java.time.Duration;
 
 import static utilities.ElementActions.clickButton;
 import static utilities.ElementActions.enterText;

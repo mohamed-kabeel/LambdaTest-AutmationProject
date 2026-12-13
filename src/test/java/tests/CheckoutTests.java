@@ -1,48 +1,29 @@
 package tests;
 
-import driver.DriverManger;
+import base.BaseTest;
+import config.ConfigReader;
+import flows.LoginFlow;
 import io.qameta.allure.*;
-import listener.SuiteListener;
-import org.openqa.selenium.WebDriver;
 import org.testng.Assert;
 import org.testng.annotations.*;
 import pages.CheckoutPage;
 import pages.HomePage;
-import pages.ShoppingCartPage;
-import utilities.ScreenRecorderUtils;
-import utilities.VideoUtils;
-
-import static driver.DriverManger.getDriver;
-import static driver.DriverManger.setDriver;
-import static pages.BasePage.softAssert;
-import static utilities.FileUtilsCustom.*;
-import static utilities.JsonUtils.getJsonValue;
-
-
+import utilities.TestDataReader;
 
 @Epic("E-Commerce Checkout")
-@Listeners(SuiteListener.class)
-public class CheckoutTests {
-    ScreenRecorderUtils.ScreenRecorder recorder;
-    String path = "src/test/resources/billingAddress.json";
-    WebDriver driver;
+public class CheckoutTests extends BaseTest {
+
+    private final TestDataReader data = testData("billingAddress");
     CheckoutPage checkoutPage;
-    LoginTest login;
+
     @BeforeClass
-    public void setup() throws Exception {
-        setDriver("edge");
-        driver = getDriver();
-        login = new LoginTest();
+    public void loginAndInitPages() {
         checkoutPage = new CheckoutPage(driver);
-        driver.manage().window().maximize();
-        driver.get("https://ecommerce-playground.lambdatest.io/");
-       recorder =  ScreenRecorderUtils.start(driver,"checkout");
-        login.validLogin(driver);
+        LoginFlow.loginWithValidUser(driver);
     }
+
     @BeforeMethod
     public void setupMethod(){
-        driver.get("https://ecommerce-playground.lambdatest.io/");
-        //login.validLogin();
         navigateToCheckoutPage();
     }
 
@@ -57,7 +38,7 @@ public class CheckoutTests {
                 .clickBillingAgreebtn()
                 .clickContinueBtn()
                 .waitForNextPage();
-        Assert.assertEquals(driver.getCurrentUrl(), "https://ecommerce-playground.lambdatest.io/index.php?route=extension/maza/checkout/confirm");
+        Assert.assertEquals(driver.getCurrentUrl(), ConfigReader.url("index.php?route=extension/maza/checkout/confirm"));
     }
 
     @Feature("Checkout with valid address")
@@ -72,7 +53,7 @@ public class CheckoutTests {
                 .clickBillingAgreebtn()
                 .clickContinueBtn()
                 .waitForNextPage();
-        Assert.assertEquals(driver.getCurrentUrl(), "https://ecommerce-playground.lambdatest.io/index.php?route=extension/maza/checkout/confirm");
+        Assert.assertEquals(driver.getCurrentUrl(), ConfigReader.url("index.php?route=extension/maza/checkout/confirm"));
     }
 
     @Feature("Checkout with valid address")
@@ -86,7 +67,7 @@ public class CheckoutTests {
                 .clickBillingAgreebtn()
                 .clickContinueBtn()
                 .waitForNextPage();
-        Assert.assertEquals(driver.getCurrentUrl(), "https://ecommerce-playground.lambdatest.io/index.php?route=extension/maza/checkout/confirm");
+        Assert.assertEquals(driver.getCurrentUrl(), ConfigReader.url("index.php?route=extension/maza/checkout/confirm"));
     }
 
     @Feature("Checkout with invalid address")
@@ -100,7 +81,7 @@ public class CheckoutTests {
                 .clickBillingAgreebtn()
                 .clickContinueBtn();
         driver.navigate().refresh();
-        Assert.assertNotEquals(driver.getCurrentUrl(), "https://ecommerce-playground.lambdatest.io/index.php?route=extension/maza/checkout/confirm");
+        Assert.assertNotEquals(driver.getCurrentUrl(), ConfigReader.url("index.php?route=extension/maza/checkout/confirm"));
     }
 
     @Feature("Checkout with invalid address")
@@ -114,7 +95,7 @@ public class CheckoutTests {
                 .clickBillingAgreebtn()
                 .clickContinueBtn();
         driver.navigate().refresh();
-        Assert.assertNotEquals(driver.getCurrentUrl(), "https://ecommerce-playground.lambdatest.io/index.php?route=extension/maza/checkout/confirm");
+        Assert.assertNotEquals(driver.getCurrentUrl(), ConfigReader.url("index.php?route=extension/maza/checkout/confirm"));
     }
     @Feature("Cart Quantity")
     @Story("User changes quantity in cart")
@@ -158,24 +139,17 @@ public class CheckoutTests {
     }
     @Step("Filling billing data for {object}")
     public void fillBillingData(String object) {
-        int x = (int) Double.parseDouble(getJsonValue(path, object + ".state"));
+        int x = (int) Double.parseDouble(data.get(object + ".state"));
         System.out.println(x);
         checkoutPage
                 .clickNewBillingAddressBtn()
-                .enterBillingFirstName(getJsonValue(path, object + ".firstName"))
-                .enterBillingLastName(getJsonValue(path, object + ".lastName"))
-                .enterBillingCompany(getJsonValue(path, object + ".company"))
-                .enterBillingAddress1(getJsonValue(path, object + ".address1"))
-                .enterBillingAddress2(getJsonValue(path, object + ".address2"))
-                .enterBillingCity(getJsonValue(path, object + ".country"))
-                .enterBillingPostcode(getJsonValue(path, object + ".state"))
-                .selectBillingState((int) Double.parseDouble(getJsonValue(path, object + ".country")));
-    }
-    @AfterClass(alwaysRun = true)
-    public void exitClass() throws Exception {
-        ScreenRecorderUtils.stop(recorder);
-        VideoUtils.convertImagesToVideo("checkout");
-        deleteFolderCompletely("test-outputs/screen-records/checkout");
-        driver.close();
+                .enterBillingFirstName(data.get(object + ".firstName"))
+                .enterBillingLastName(data.get(object + ".lastName"))
+                .enterBillingCompany(data.get(object + ".company"))
+                .enterBillingAddress1(data.get(object + ".address1"))
+                .enterBillingAddress2(data.get(object + ".address2"))
+                .enterBillingCity(data.get(object + ".country"))
+                .enterBillingPostcode(data.get(object + ".state"))
+                .selectBillingState((int) Double.parseDouble(data.get(object + ".country")));
     }
 }

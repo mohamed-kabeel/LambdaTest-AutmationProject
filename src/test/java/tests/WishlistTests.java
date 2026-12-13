@@ -1,51 +1,20 @@
 package tests;
 
-import driver.DriverManger;
+import base.BaseTest;
+import config.ConfigReader;
+import flows.LoginFlow;
 import io.qameta.allure.*;
-import listener.SuiteListener;
-import org.openqa.selenium.WebDriver;
 import org.testng.Assert;
 import org.testng.annotations.*;
 import pages.HomePage;
-import pages.WishListPage;
-import utilities.ScreenRecorderUtils;
-import utilities.VideoUtils;
-
-import static driver.DriverManger.getDriver;
-import static driver.DriverManger.setDriver;
-import static utilities.FileUtilsCustom.*;
 
 @Epic("E-Commerce Wishlist Tests")
 @Feature("Wishlist Functionality")
-@Listeners(SuiteListener.class)
-public class WishlistTests {
-    ScreenRecorderUtils.ScreenRecorder recorder;
-    WebDriver driver;
-
+public class WishlistTests extends BaseTest {
 
     @BeforeClass
-    @Step("Set up WebDriver and login")
-    public void setup() throws Exception {
-        setDriver("edge");
-        driver = getDriver();
-        driver.manage().window().maximize();
-        recorder = ScreenRecorderUtils.start(driver,"wishlist");
-        driver.get("https://ecommerce-playground.lambdatest.io/");
-        new LoginTest().validLogin(driver);
-    }
-
-    @BeforeMethod
-    @Step("Search for iMac and add to wishlist")
-    public void setupMethod() {
-        driver.get("https://ecommerce-playground.lambdatest.io/");
-
-        //driver.navigate().refresh();
-       /* new HomePage(driver)
-                .enterSearchText("imac")
-                .clickSearchBtn()
-                .clickAddToWishListBtn("iMac")
-                .clickAlertWishListBtn();*/
-
+    public void loginOnce() {
+        LoginFlow.loginWithValidUser(driver);
     }
 
     @Test(description = "Remove product from wishlist and validate success alert",priority = 2)
@@ -82,7 +51,7 @@ public class WishlistTests {
                 .clickAlertCheckoutBtn();
 
         Assert.assertEquals(driver.getCurrentUrl(),
-                "https://ecommerce-playground.lambdatest.io/index.php?route=checkout/cart",
+                ConfigReader.url("index.php?route=checkout/cart"),
                 "User was not redirected to checkout/cart page");
     }
     @Test(description = "Click continue button from wishlist",priority = 1)
@@ -100,15 +69,8 @@ public class WishlistTests {
                 .clickContinueBtn();
 
         Assert.assertEquals(driver.getCurrentUrl(),
-                "https://ecommerce-playground.lambdatest.io/index.php?route=account/account",
+                ConfigReader.url("index.php?route=account/account"),
                 "Continue button did not redirect to the account page.");
-    }
-    @AfterClass(alwaysRun = true)
-    public void exitClass() throws Exception {
-        ScreenRecorderUtils.stop(recorder);
-        VideoUtils.convertImagesToVideo("wishlist");
-        deleteFolderCompletely("test-outputs/screen-records/wishlist");
-        driver.close();
     }
 }
 

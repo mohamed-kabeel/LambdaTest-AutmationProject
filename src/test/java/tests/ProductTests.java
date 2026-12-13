@@ -1,40 +1,19 @@
 package tests;
 
+import base.BaseTest;
 import com.github.javafaker.Faker;
-import driver.DriverManger;
-import listener.SuiteListener;
-import org.openqa.selenium.WebDriver;
 import org.testng.Assert;
 import org.testng.annotations.*;
-import pages.CategoryPage;
 import pages.HomePage;
 import pages.SpecificProductPage;
-import utilities.ScreenRecorderUtils;
-import utilities.VideoUtils;
 
-import java.util.List;
-
-import static driver.DriverManger.setDriver;
-import static utilities.FileUtilsCustom.deleteFolderCompletely;
-
-@Listeners(SuiteListener.class)
-public class ProductTests {
+public class ProductTests extends BaseTest {
     Faker faker = new Faker();
-    ScreenRecorderUtils.ScreenRecorder recorder;
-    WebDriver driver;
-    SpecificProductPage productPage ;
+    SpecificProductPage productPage;
+
     @BeforeClass
-    public void setup() throws Exception {
-        setDriver("edge");
-        driver = DriverManger.getDriver();
-        driver.manage().window().maximize();
-        recorder = ScreenRecorderUtils.start(driver, "product");
+    public void initPages() {
         productPage = new SpecificProductPage(driver);
-    }
-    @BeforeMethod
-    public void setupMethod(){
-        driver.get("https://ecommerce-playground.lambdatest.io/");//url
-        
     }
 
     @Test(dataProvider = "reviewDataProvider")
@@ -90,16 +69,6 @@ public class ProductTests {
                 .clickCompareBtn()
                 .clickAlertCompareBtn();
         Assert.assertTrue(driver.getCurrentUrl().contains("route=product/compare"));
-    }
-
-
-
-    @AfterClass
-    public void exitClass() throws Exception {
-        ScreenRecorderUtils.stop(recorder);
-        VideoUtils.convertImagesToVideo("product");
-        deleteFolderCompletely("test-outputs/screen-records/product");
-        driver.close();
     }
 
     @DataProvider(name = "reviewDataProvider")

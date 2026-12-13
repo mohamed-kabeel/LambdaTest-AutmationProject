@@ -1,140 +1,110 @@
 package utilities;
 
-import org.openqa.selenium.*;
+import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Actions;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 
 import java.util.List;
 
 import static utilities.ElementUtils.hover;
 import static utilities.ElementUtils.scrollElement;
-import static utilities.WaitUtils.fluentWait;
+import static utilities.WaitUtils.waitForClickable;
+import static utilities.WaitUtils.waitForVisible;
 
-public class ElementActions {
+/**
+ * Wrapped Selenium actions: every action waits for the element first (timeout from config.properties).
+ * Page objects use these instead of calling driver.findElement(...).click() directly.
+ */
+public final class ElementActions {
 
-    public static void enterText(WebDriver driver, By locator, String s) {
-
-        fluentWait(driver, locator, 15000)
-                .until(x -> (ElementUtils.checkElementVisibility(driver, locator))&&driver.findElement(locator).isDisplayed()&&driver.findElement(locator).isEnabled());
-        fluentWait(driver,locator,15000).until(ExpectedConditions.elementToBeClickable(locator));
-        hover(driver,locator);
-        fluentWait(driver, locator, 15000)
-                .until(x -> (ElementUtils.checkElementVisibility(driver, locator))&&driver.findElement(locator).isDisplayed()&&driver.findElement(locator).isEnabled());
-        driver.findElement(locator).sendKeys(s);
+    private ElementActions() {
     }
 
-    public static void enterTextAndEnter(WebDriver driver, By locator, String data) {
+    public static void enterText(WebDriver driver, By locator, String text) {
+        hover(driver, locator);
+        waitForClickable(driver, locator).sendKeys(text);
+    }
 
-      /*  fluentWait(driver, locator, 15000)
-                .until(x -> (ElementUtils.checkElementVisibility(driver, locator))&&driver.findElement(locator).isDisplayed()&&driver.findElement(locator).isEnabled());
-        fluentWait(driver,locator,15000).until(ExpectedConditions.elementToBeClickable(locator));*/
-        hover(driver,locator);
-      // System.out.println("data entered");
-       WebElement element =  fluentWait(driver,locator,15000).until(ExpectedConditions.elementToBeClickable(locator));
-        element.sendKeys(data);
-       element.sendKeys(Keys.ENTER);
-       /* new Actions(driver)
-                .sendKeys(driver.findElement(locator), data)
-                .keyDown(Keys.ENTER)
-                .keyUp(Keys.ENTER)
-                .build()
-                .perform();*/
+    public static void clearAndEnterText(WebDriver driver, By locator, String text) {
+        WebElement element = waitForClickable(driver, locator);
+        element.clear();
+        element.sendKeys(text);
+    }
+
+    public static void enterTextAndEnter(WebDriver driver, By locator, String text) {
+        hover(driver, locator);
+        WebElement element = waitForClickable(driver, locator);
+        element.sendKeys(text);
+        element.sendKeys(Keys.ENTER);
     }
 
     public static void selectDropListElement(WebDriver driver, By locator, int index) {
-        fluentWait(driver, locator, 15000)
-                .until(ExpectedConditions.visibilityOfElementLocated(locator));
-        //scrollElement(driver, locator);
-        new Select(driver.findElement(locator)).selectByIndex(index);
+        new Select(waitForVisible(driver, locator)).selectByIndex(index);
     }
 
     public static void chooseElementFromDropList(WebDriver driver, By locator, String value) {
-        fluentWait(driver,locator,15000).until(ExpectedConditions.elementToBeClickable(locator));
+        new Select(waitForClickable(driver, locator)).selectByValue(value);
+    }
 
-        new Select(driver.findElement(locator)).selectByValue(value);
+    public static void selectByVisibleText(WebDriver driver, By locator, String text) {
+        new Select(waitForClickable(driver, locator)).selectByVisibleText(text);
     }
 
     public static void clearText(WebDriver driver, By locator) {
-
-       /* WebElement element = driver.findElement(locator);
-       /*fluentWait(driver, locator, 15000)
-                .until(driver1 -> element.isEnabled() && element.isDisplayed());*/
-        fluentWait(driver,locator,15000).until(ExpectedConditions.elementToBeClickable(locator));
-
         hover(driver, locator);
-        driver.findElement(locator).clear();
-       System.out.println("yes");
+        waitForClickable(driver, locator).clear();
     }
 
+    /** Scrolls the element into view, hovers and clicks. */
     public static void clickButton(WebDriver driver, By locator) {
-       fluentWait(driver, locator, 20000)
-                .until(ExpectedConditions.elementToBeClickable(locator));
-        scrollElement(driver,locator);
+        scrollElement(driver, locator);
         hover(driver, locator);
-        fluentWait(driver, locator, 20000)
-                .until(ExpectedConditions.elementToBeClickable(locator));
-        driver.findElement(locator).click();
-        /*try {
-            fluentWait(driver, locator, 20000)
-                    .until(ExpectedConditions.elementToBeClickable(locator));
-            //scrollElement(driver, locator);
-            hover(driver, locator);
-            fluentWait(driver, locator, 20000)
-                    .until(ExpectedConditions.elementToBeClickable(locator));
-            driver.findElement(locator).click();
-        } catch (ElementClickInterceptedException e) {
-            System.out.println("Click intercepted, using JS click instead");
-            WebElement element = driver.findElement(locator);
-            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", element);
-        }*/
+        waitForClickable(driver, locator).click();
     }
+
+    /** Same as {@link #clickButton} but without scrolling (for hover menus / product cards). */
     public static void clickButtonWithoutScroll(WebDriver driver, By locator) {
-        fluentWait(driver, locator, 20000)
-                .until(ExpectedConditions.elementToBeClickable(locator));
-        //scrollElement(driver, locator);
         hover(driver, locator);
-        fluentWait(driver, locator, 20000)
-                .until(ExpectedConditions.elementToBeClickable(locator));
-        driver.findElement(locator).click();
+        waitForClickable(driver, locator).click();
     }
+
     public static void clickingCheckBox(WebDriver driver, By locator) {
         driver.findElement(locator).click();
     }
 
     public static void clickAndMove(WebDriver driver, By locator, int dist) {
-        fluentWait(driver, locator, 10000)
-                .until(ExpectedConditions.visibilityOfElementLocated(locator));
-        new Actions(driver).clickAndHold(driver.findElement(locator))
+        new Actions(driver).clickAndHold(waitForVisible(driver, locator))
                 .moveByOffset((int) Math.round(dist * 0.11), 0)
                 .release()
                 .perform();
     }
 
     public static List<WebElement> findElements(WebDriver driver, By locator) {
-        fluentWait(driver, locator, 15000)
-                .until(ExpectedConditions.elementToBeClickable(locator));
-        System.out.println("yes");
+        waitForClickable(driver, locator);
         return driver.findElements(locator);
     }
 
-    public static void enterTextInWebElement(WebDriver driver, WebElement element, String s) {
-        element.sendKeys(s);
+    public static void enterTextInWebElement(WebDriver driver, WebElement element, String text) {
+        element.sendKeys(text);
     }
 
     public static void clickOnWebElement(WebDriver driver, WebElement element) {
-        new Actions(driver).moveToElement(element);
+        new Actions(driver).moveToElement(element).perform();
         element.click();
     }
 
     public static void clearTextInWebElement(WebElement element) {
-
         element.clear();
     }
 
     public static String getDataFromElement(WebDriver driver, By locator) {
-        fluentWait(driver, locator, 15000)
-                .until(ExpectedConditions.elementToBeClickable(locator));
-        return driver.findElement(locator).getText();
+        return waitForClickable(driver, locator).getText();
+    }
+
+    public static String getAttribute(WebDriver driver, By locator, String attribute) {
+        return waitForVisible(driver, locator).getDomAttribute(attribute);
     }
 }

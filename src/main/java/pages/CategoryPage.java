@@ -1,27 +1,17 @@
 package pages;
 
-import com.github.javafaker.Cat;
 import io.qameta.allure.Step;
-import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.interactions.Action;
-import org.openqa.selenium.interactions.Actions;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.FluentWait;
-import org.openqa.selenium.support.ui.Wait;
-
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.concurrent.TimeUnit;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import utilities.Log;
 
 import static utilities.ElementActions.*;
 import static utilities.ElementUtils.hover;
 import static utilities.WaitUtils.fluentWait;
-
 
 public class CategoryPage extends BasePage<CategoryPage> {
 
@@ -246,7 +236,7 @@ public class CategoryPage extends BasePage<CategoryPage> {
             setProductName(s);
             hover(driver, product);
             clickButtonWithoutScroll(driver, addToWishListBtn);
-            System.out.println(addToWishListBtn.toString());
+            Log.debug(addToWishListBtn.toString());
             return this;
         }
     
@@ -262,7 +252,7 @@ public class CategoryPage extends BasePage<CategoryPage> {
         public SpecificProductPage clickProduct(String s) {
             setProductName(s);
             clickButton(driver, product);
-            System.out.println(product.toString());
+            Log.debug(product.toString());
             return new SpecificProductPage(driver);
         }
     

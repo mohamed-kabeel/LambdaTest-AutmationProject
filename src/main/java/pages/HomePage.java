@@ -3,6 +3,7 @@ package pages;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import utilities.Log;
 
 import static utilities.ElementActions.*;
 import static utilities.ElementUtils.hover;
@@ -69,27 +70,30 @@ public class HomePage extends BasePage<HomePage> {
     @Step("Add '{s}' product to cart from top products section")
     public HomePage clickTopAdd(String s)  {
         setTopProduct(s);
-        System.out.println(topAddToCartBtn);
+        Log.debug(String.valueOf(topAddToCartBtn));
         clickButtonWithoutScroll(driver,topAddToCartBtn);
         return this;
     }
     
     @Step("View details of '{s}' product from top products section")
-    public void clickTopView(String s){
+    public HomePage clickTopView(String s){
         setTopProduct(s);
         clickButtonWithoutScroll(driver,topViewProductBtn);
+        return this;
     }
     
     @Step("Add '{s}' product to wishlist from top products section")
-    public void clickTopWishList(String s){
+    public HomePage clickTopWishList(String s){
         setTopProduct(s);
         clickButtonWithoutScroll(driver,topAddToWishListBtn);
+        return this;
     }
     
     @Step("Compare '{s}' product from top products section")
-    public void clickTopCompare(String s){
+    public HomePage clickTopCompare(String s){
         setTopProduct(s);
         clickButtonWithoutScroll(driver,topComporareBtn);
+        return this;
     }
     
     @Step("Click on '{s}' product from top products section")
@@ -103,30 +107,33 @@ public class HomePage extends BasePage<HomePage> {
     public HomePage clickCollAdd(String s){
         setCollProduct(s);
         hover(driver,collProduct);
-        System.out.println(collAddToCartBtn);
+        Log.debug(String.valueOf(collAddToCartBtn));
         clickButtonWithoutScroll(driver,collAddToCartBtn);
         return this;
     }
     
     @Step("View details of '{s}' product from collection section")
-    public void clickCollView(String s){
+    public HomePage clickCollView(String s){
         setCollProduct(s);
         hover(driver,collProduct);
         clickButtonWithoutScroll(driver,collViewProductBtn);
+        return this;
     }
     
     @Step("Add '{s}' product to wishlist from collection section")
-    public void clickCollWishList(String s){
+    public HomePage clickCollWishList(String s){
         setCollProduct(s);
         hover(driver,collProduct);
         clickButtonWithoutScroll(driver,collAddToWishListBtn);
+        return this;
     }
     
     @Step("Compare '{s}' product from collection section")
-    public void clickCollCompare(String s){
+    public HomePage clickCollCompare(String s){
         setCollProduct(s);
         hover(driver,collProduct);
         clickButtonWithoutScroll(driver,collComporareBtn);
+        return this;
     }
     
     @Step("Click on '{s}' product from collection section")

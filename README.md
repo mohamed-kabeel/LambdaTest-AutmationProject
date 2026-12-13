@@ -44,22 +44,61 @@
 
 ## 🧱 Framework Structure
 
-- Design Pattern: **Page Object Model (POM)**
-- Page classes include:
-  - Locators
-  - Actions
-  - PageFactory initialization
-- Separate utility classes for:
-  - JSON data reading  
-  - Screen recording  
-  - Logging  
+- Design pattern: **Page Object Model** with fluent (chainable) pages
+- `BaseTest` owns the browser life-cycle, so test classes contain only tests
+- One `config.properties`, every key overridable from the command line
+- Thread-safe `DriverManager` (ThreadLocal), so suites can run in parallel
+
+```
+src/main/java/
+├── config/      ConfigReader (config.properties + -D overrides)
+├── driver/      BrowserFactory (chrome/firefox/edge, local or Grid) + DriverManager (ThreadLocal)
+├── pages/       BasePage → AccountBase → XxxPage  (locators + actions)
+└── utilities/   ElementActions, WaitUtils, TestDataReader, Log, Screenshot/Video, ExtentManager
+src/test/java/
+├── base/        BaseTest (driver, base URL, video, listeners)
+├── flows/       Reusable steps used by many classes (LoginFlow)
+├── listener/    Suite / method / test listeners (screenshot on failure)
+└── tests/       <Feature>Tests classes
+src/test/resources/testdata/   JSON test data
+src/testRunner/                sequential.xml, parallel.xml, smoke.xml
+```
+
+➡️ **How to add a new page or test: see [CONTRIBUTING.md](CONTRIBUTING.md).**
+
+---
+
+## ▶️ Running the tests
+
+| Command | What it runs |
+|---------|--------------|
+| `mvn test` | Full suite, sequential (`src/testRunner/sequential.xml`) |
+| `mvn test -Pparallel` | Full suite, classes in parallel |
+| `mvn test -Psmoke` | Login + end-to-end checkout |
+| `mvn test -Dtest=LoginTests` | One class |
+| `mvn test -Dbrowser=chrome -Dheadless=true` | Any config key from the command line |
+| `mvn allure:serve` | Open the Allure report |
+
+Settings live in `src/main/resources/config.properties`:
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `baseUrl` | `https://ecommerce-playground.lambdatest.io/` | Site under test |
+| `browser` | `edge` | `chrome`, `firefox` or `edge` |
+| `headless` | `false` | Run without a window |
+| `gridUrl` | empty | Selenium Grid / cloud URL; empty = local browser |
+| `timeout` | `15` | Default wait in seconds |
+| `recordVideo` | `true` | Record each class to `test-outputs/screen-records/<Class>.mp4` (needs ffmpeg) |
+
+Outputs (git-ignored): `allure-results/`, `test-outputs/logs/`, `test-outputs/reports/index.html` (Extent),
+`test-outputs/screenshots/` (taken automatically on failure), `test-outputs/screen-records/`.
 
 ## 🪵 Logging & Reporting
 
 - **Log4j** used for logging every step and error during test execution  
 - **Allure Reports** integrated for:
   - Step-by-step reporting  
-  - Attachments (e.g., screenshots)  
+  - Attachments (screenshot on every failure, logs)  
   - Easy debugging via Jenkins
 
 ---

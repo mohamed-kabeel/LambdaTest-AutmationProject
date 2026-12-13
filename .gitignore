@@ -36,3 +36,10 @@ build/
 
 ### Mac OS ###
 .DS_Store
+### Test outputs (generated on every run) ###
+test-outputs/
+allure-results/
+allure-report/
+reports/
+hs_err_pid*.log
+replay_pid*.log
